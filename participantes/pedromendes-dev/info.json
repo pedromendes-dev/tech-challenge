@@ -1,0 +1,8 @@
+{
+  "identificador": "pedromendes-dev",
+  "nome": "Pedro Elias Mendes",
+  "email": "pedromendes-dev@users.noreply.github.com",
+  "imagem_api": "pedrom21/desafio-4tech-api:1.0.0",
+  "imagem_web": "pedrom21/desafio-4tech-web:1.0.0",
+  "stack": ["dotnet-10", "postgres-17", "angular-20"]
+}

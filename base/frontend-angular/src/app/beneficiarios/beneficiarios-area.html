@@ -1,0 +1,167 @@
+<section class="cartao">
+  <header class="cabecalho">
+    <h2>Beneficiários</h2>
+    <button type="button" (click)="carregarBeneficiarios()" [disabled]="carregando() || salvando()">
+      Recarregar
+    </button>
+  </header>
+
+  <form class="filtros" (submit)="$event.preventDefault(); aplicarFiltros()">
+    <label>
+      <span>Situação</span>
+      <select [value]="statusFiltro()" (change)="trocarStatusFiltro($any($event.target).value)">
+        <option value="">Todas</option>
+        <option value="ATIVO">ATIVO</option>
+        <option value="INATIVO">INATIVO</option>
+      </select>
+    </label>
+
+    <label>
+      <span>Plano</span>
+      <select [value]="planoFiltro()" (change)="trocarPlanoFiltro($any($event.target).value)">
+        <option value="">Todos</option>
+        @for (plano of planos(); track plano.id) {
+          <option [value]="plano.id">{{ plano.nome }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="acoes-filtro">
+      <button type="submit" [disabled]="carregando()">Aplicar</button>
+      <button type="button" class="secundario" (click)="limparFiltros()" [disabled]="carregando()">
+        Limpar
+      </button>
+    </div>
+  </form>
+
+  @if (carregando() || carregandoPlanos()) {
+    <p class="aviso">Carregando beneficiários...</p>
+  } @else if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+  } @else if (beneficiarios().length === 0) {
+    <p class="aviso">Nenhum beneficiário encontrado com os filtros atuais.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>CPF</th>
+          <th>Nascimento</th>
+          <th>Situação</th>
+          <th>Plano</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (beneficiario of beneficiarios(); track beneficiario.id) {
+          <tr>
+            <td>{{ beneficiario.nome_completo }}</td>
+            <td>{{ beneficiario.cpf }}</td>
+            <td>{{ beneficiario.data_nascimento | date: 'dd/MM/yyyy':'UTC' }}</td>
+            <td>{{ beneficiario.status }}</td>
+            <td>{{ nomePlano(beneficiario.plano_id) }}</td>
+            <td class="acoes-linha">
+              <button type="button" class="secundario" (click)="prepararEdicao(beneficiario)">
+                Editar
+              </button>
+              <button
+                type="button"
+                class="perigo"
+                (click)="excluir(beneficiario)"
+                [disabled]="excluindoId() === beneficiario.id"
+              >
+                Excluir
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <footer class="paginacao">
+    <button type="button" class="secundario" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() <= 1">
+      Anterior
+    </button>
+    <span>Página {{ pagina() }} de {{ totalPaginas() }} ({{ total() }} registros)</span>
+    <button
+      type="button"
+      class="secundario"
+      (click)="irParaPagina(pagina() + 1)"
+      [disabled]="pagina() >= totalPaginas()"
+    >
+      Próxima
+    </button>
+  </footer>
+</section>
+
+<section class="cartao">
+  <header class="cabecalho">
+    <h2>{{ emEdicao() ? 'Editar beneficiário' : 'Novo beneficiário' }}</h2>
+    @if (emEdicao()) {
+      <button type="button" class="secundario" (click)="cancelarEdicao()">Cancelar edição</button>
+    }
+  </header>
+
+  @if (mensagem()) {
+    <p class="aviso sucesso">{{ mensagem() }}</p>
+  }
+
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="salvar()">
+    <label>
+      <span>Nome completo</span>
+      <input type="text" formControlName="nome_completo" maxlength="120" />
+      @if (erroControle('nome_completo'); as erroNome) {
+        <small class="erro-campo">{{ erroNome }}</small>
+      }
+    </label>
+
+    <label>
+      <span>CPF</span>
+      <input type="text" formControlName="cpf" maxlength="11" inputmode="numeric" />
+      @if (erroControle('cpf'); as erroCpf) {
+        <small class="erro-campo">{{ erroCpf }}</small>
+      }
+    </label>
+
+    <label>
+      <span>Data de nascimento</span>
+      <input type="date" formControlName="data_nascimento" />
+      @if (erroControle('data_nascimento'); as erroData) {
+        <small class="erro-campo">{{ erroData }}</small>
+      }
+    </label>
+
+    <label>
+      <span>Plano</span>
+      <select formControlName="plano_id">
+        <option value="">Selecione</option>
+        @for (plano of planos(); track plano.id) {
+          <option [value]="plano.id">{{ plano.nome }}</option>
+        }
+      </select>
+      @if (erroControle('plano_id'); as erroPlano) {
+        <small class="erro-campo">{{ erroPlano }}</small>
+      }
+    </label>
+
+    @if (emEdicao()) {
+      <label>
+        <span>Situação</span>
+        <select formControlName="status">
+          <option value="ATIVO">ATIVO</option>
+          <option value="INATIVO">INATIVO</option>
+        </select>
+      </label>
+    }
+
+    <div class="acoes-formulario">
+      <button type="button" class="secundario" (click)="prepararCriacao()" [disabled]="salvando()">
+        Limpar
+      </button>
+      <button type="submit" [disabled]="salvando()">
+        {{ emEdicao() ? 'Salvar alterações' : 'Cadastrar beneficiário' }}
+      </button>
+    </div>
+  </form>
+</section>

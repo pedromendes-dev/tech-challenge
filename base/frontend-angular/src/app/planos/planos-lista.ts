@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { mensagemDeErro } from '../nucleo/api';
@@ -12,6 +12,7 @@ import { PlanoServico } from './plano-servico';
   styleUrl: './planos-lista.css'
 })
 export class PlanosLista {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly servico = inject(PlanoServico);
 
   protected readonly planos = signal<Plano[]>([]);
@@ -26,11 +27,9 @@ export class PlanosLista {
     this.carregando.set(true);
     this.erro.set(null);
 
-    // takeUntilDestroyed cancela a inscrição quando o componente sai da tela.
-    // Sem isso, navegar entre rotas vaza subscription.
     this.servico
       .listar()
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (planos) => {
           this.planos.set(planos);
